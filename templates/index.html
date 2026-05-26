@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>OriginPro AI Workstation v4.5 (Hybrid Mode)</title>
+    <style>
+        :root { 
+            --primary: #2563eb; 
+            --primary-hover: #1d4ed8;
+            --bg: #f8fafc; 
+            --card: #ffffff; 
+            --text-main: #1e293b;
+            --text-sub: #64748b;
+            --border: #e2e8f0;
+            --accent: #10b981;
+        }
+        
+        body { font-family: 'Inter', 'Pretendard', sans-serif; background: var(--bg); padding: 40px 20px; color: var(--text-main); margin: 0; }
+        .container { max-width: 1280px; margin: auto; }
+        
+        header { text-align: center; margin-bottom: 50px; }
+        header h1 { font-size: 2.8em; font-weight: 800; letter-spacing: -2px; margin-bottom: 10px; color: var(--text-main); }
+        header p { color: var(--text-sub); font-size: 1.1em; }
+
+        .card { background: var(--card); border-radius: 24px; padding: 32px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid var(--border); margin-bottom: 30px; }
+        .card h3 { margin-top: 0; font-size: 1.25em; font-weight: 700; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+
+        .upload-zone { display: flex; align-items: center; gap: 20px; background: #f1f5f9; padding: 20px; border-radius: 16px; border: 2px dashed #cbd5e1; transition: 0.3s; }
+        
+        .pair-row { background: var(--card); border-radius: 20px; padding: 28px; border: 1px solid var(--border); margin-bottom: 24px; position: relative; border-left: 6px solid #e2e8f0; }
+        .row-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+        .field-group { display: flex; flex-direction: column; gap: 8px; }
+        
+        label { font-size: 0.85em; font-weight: 700; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.5px; }
+        select, input[type="text"] { padding: 14px; border: 1px solid var(--border); border-radius: 12px; font-size: 0.95em; width: 100%; box-sizing: border-box; }
+
+        .visual-control { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+        .slot-container { display: flex; gap: 8px; flex-wrap: wrap; }
+        .slot-item { width: 42px; height: 42px; border-radius: 10px; border: 1.5px solid var(--border); cursor: pointer; display: flex; align-items: center; justify-content: center; background: #fff; transition: 0.2s; font-size: 11px; font-weight: bold; color: #475569; }
+        .slot-item.active { border-color: var(--primary); background: #eff6ff; border-width: 2px; }
+
+        .sh-circle { width: 14px; height: 14px; border-radius: 50%; background: #475569; }
+        .sh-square { width: 14px; height: 14px; background: #475569; }
+        .sh-triangle { width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 14px solid #475569; }
+        .sh-diamond { width: 12px; height: 12px; background: #475569; transform: rotate(45deg); }
+        .sh-hex { width: 16px; height: 16px; background: #475569; clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%); }
+
+        .color-chips { display: flex; gap: 8px; margin-top: 10px; }
+        .chip { width: 30px; height: 30px; border-radius: 8px; cursor: pointer; border: 2px solid #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        input[type="color"] { width: 42px; height: 42px; border: none; cursor: pointer; padding: 0; background: none; }
+
+        .main-btn { background: var(--primary); color: #fff; border: none; padding: 24px; border-radius: 18px; font-size: 1.3em; font-weight: 800; cursor: pointer; width: 100%; margin-top: 40px; }
+        
+        #loading { display: none; text-align: center; padding: 80px; }
+        .spinner { width: 50px; height: 50px; border: 5px solid #e2e8f0; border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s infinite linear; margin: auto; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .variant-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px; margin-top: 50px; display: none; }
+        .variant-card { background: #fff; border: 2px solid #eee; border-radius: 24px; padding: 25px; cursor: pointer; transition: 0.3s; position: relative; }
+        .variant-card:hover { border-color: var(--primary); transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .variant-card img { width: 100%; border-radius: 16px; border: 1px solid #f0f0f0; margin-bottom: 20px; }
+        .variant-card h4 { margin: 0 0 10px; color: var(--primary); font-size: 1.2em; font-weight: 800; }
+        .variant-card p { font-size: 0.9em; color: var(--text-sub); line-height: 1.6; }
+        
+        .badge { position: absolute; top: 20px; right: 20px; padding: 6px 12px; border-radius: 8px; font-size: 0.75em; font-weight: 800; color: #fff; }
+        .bg-user { background: var(--accent); }
+        .bg-ai { background: var(--primary); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>OriginPro AI Workstation</h1>
+        <p>V1 UI Design + V4 Quad-Variant AI Engine</p>
+    </header>
+
+    <div class="card">
+        <h3>📂 01. Data Source Selection</h3>
+        <div class="upload-zone">
+            <input type="file" id="fileInput" onchange="analyze()">
+            <span id="fileStatus" style="font-weight: 800; color: var(--accent);">Waiting for input...</span>
+        </div>
+    </div>
+
+    <div id="setupArea" style="display:none;">
+        <div class="card">
+            <h3>🎨 02. Interactive Design Engineering</h3>
+            <div id="pairsContainer"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button onclick="addPair()" style="background:none; border:1.5px solid var(--primary); color:var(--primary); padding:12px 24px; border-radius:12px; font-weight:700; cursor:pointer;">+ Add New Data Series</button>
+            </div>
+        </div>
+
+        <!-- 글로벌 설정 섹션 -->
+        <div class="card" style="border-left: 6px solid var(--accent);">
+            <h3>⚙️ 03. Axis & Legend Settings (Global)</h3>
+            <div class="row-grid" style="grid-template-columns: 1fr 1fr;">
+                <div class="field-group">
+                    <label>X-Axis Title</label>
+                    <input type="text" id="xTitle" placeholder="e.g. Temperature (°C)">
+                </div>
+                <div class="field-group">
+                    <label>Y-Axis Title</label>
+                    <input type="text" id="yTitle" placeholder="e.g. Pressure (Pa)">
+                </div>
+            </div>
+            <div class="row-grid" style="grid-template-columns: 1fr 1fr 1fr; margin-top: 15px;">
+                <div class="field-group">
+                    <label>X Range (Min, Max)</label>
+                    <div style="display: flex; gap: 5px;">
+                        <input type="text" id="xMin" placeholder="Min" style="padding: 8px;">
+                        <input type="text" id="xMax" placeholder="Max" style="padding: 8px;">
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label>Y Range (Min, Max)</label>
+                    <div style="display: flex; gap: 5px;">
+                        <input type="text" id="yMin" placeholder="Min" style="padding: 8px;">
+                        <input type="text" id="yMax" placeholder="Max" style="padding: 8px;">
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label>Legend Position</label>
+                    <select id="legendPos">
+                        <option value="TopRight">Top Right (Default)</option>
+                        <option value="TopLeft">Top Left</option>
+                        <option value="BottomRight">Bottom Right</option>
+                        <option value="BottomLeft">Bottom Left</option>
+                        <option value="None">Hide Legend</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <button class="main-btn" onclick="generate()">Initialize Rendering Engine</button>
+    </div>
+
+    <div id="loading">
+        <div class="spinner"></div>
+        <p style="margin-top: 25px; font-weight: 800; color: var(--primary);">Rendering 4 High-Quality Publication Variants...</p>
+    </div>
+
+    <div id="resultArea">
+        <div id="variantGrid" class="variant-grid"></div>
+    </div>
+</div>
+
+<script>
+    let sid = "";
+    let xOptions = [];
+    let yOptions = [];
+
+    async function analyze() {
+        const file = document.getElementById('fileInput').files[0];
+        if(!file) return;
+        const fd = new FormData();
+        fd.append('file', file);
+        document.getElementById('fileStatus').innerText = "Analyzing...";
+        try {
+            const res = await fetch('/analyze', { method: 'POST', body: fd });
+            const data = await res.json();
+            sid = data.session_id; xOptions = data.x_list; yOptions = data.y_list;
+            document.getElementById('fileStatus').innerText = "Analysis Complete";
+            document.getElementById('setupArea').style.display = 'block';
+            addPair(xOptions[0], yOptions[1] || xOptions[0]);
+        } catch(e) { alert("Analysis Failed"); }
+    }
+
+    function addPair(selectedX = "", selectedY = "") {
+        const container = document.getElementById('pairsContainer');
+        const row = document.createElement('div');
+        row.className = "pair-row";
+        const palette = ['#2563eb', '#dc2626', '#059669', '#d97706', '#7c3aed', '#db2777', '#000000'];
+        let xHtml = xOptions.map(opt => `<option value="${opt}" ${opt===selectedX?'selected':''}>${opt}</option>`).join('');
+        let yHtml = yOptions.map(opt => `<option value="${opt}" ${opt===selectedY?'selected':''}>${opt}</option>`).join('');
+        
+        row.innerHTML = `
+            <button onclick="this.parentElement.remove()" style="position:absolute; top:20px; right:20px; background:#fee2e2; color:#ef4444; border:none; padding:8px 14px; border-radius:10px; cursor:pointer; font-weight:700;">Remove</button>
+            <div class="row-grid">
+                <div class="field-group"><label>X-Axis Data</label><select class="sel-x">${xHtml}</select></div>
+                <div class="field-group"><label>Y-Axis Data</label><select class="sel-y">${yHtml}</select></div>
+            </div>
+            <div class="row-grid" style="grid-template-columns: 1fr 1fr 1fr; margin-top:20px;">
+                <div class="field-group">
+                    <label>🎨 Main Color</label>
+                    <input type="text" class="inp-color" value="#2563eb">
+                    <div class="color-chips">${palette.map(c => `<div class="chip" style="background:${c}" onclick="pickColor(this, '${c}')"></div>`).join('')}<input type="color" oninput="pickColor(this, this.value)"></div>
+                </div>
+                <div class="field-group">
+                    <label>💠 Symbol Shape</label>
+                    <input type="text" class="inp-symbol" value="원">
+                    <div class="visual-control"><div class="slot-container">
+                        <div class="slot-item" onclick="pickSlot(this, '원')"><div class="sh-circle"></div></div>
+                        <div class="slot-item" onclick="pickSlot(this, '사각형')"><div class="sh-square"></div></div>
+                        <div class="slot-item" onclick="pickSlot(this, '삼각형')"><div class="sh-triangle"></div></div>
+                        <div class="slot-item" onclick="pickSlot(this, '다이아몬드')"><div class="sh-diamond"></div></div>
+                        <div class="slot-item" onclick="pickSlot(this, '육각형')"><div class="sh-hex"></div></div>
+                        <div class="slot-item" onclick="pickSlot(this, 'X')">None</div>
+                    </div></div>
+                </div>
+                <div class="field-group">
+                    <label>📏 Line Style</label>
+                    <input type="text" class="inp-line" value="실선">
+                    <div class="visual-control"><div class="slot-container">
+                        <div class="slot-item" style="width:55px" onclick="pickSlot(this, '실선')">Solid</div>
+                        <div class="slot-item" style="width:55px" onclick="pickSlot(this, '파선')">Dash</div>
+                        <div class="slot-item" style="width:55px" onclick="pickSlot(this, '부드러운 곡선')">Smooth</div>
+                        <div class="slot-item" style="width:55px" onclick="pickSlot(this, 'X')">None</div>
+                    </div></div>
+                </div>
+            </div>
+        `;
+        container.appendChild(row);
+    }
+
+    function pickColor(el, color) {
+        const row = el.closest('.pair-row');
+        row.querySelector('.inp-color').value = color;
+        row.style.borderLeftColor = color;
+    }
+
+    function pickSlot(el, value) {
+        const parent = el.closest('.field-group');
+        parent.querySelectorAll('.slot-item').forEach(s => s.classList.remove('active'));
+        el.classList.add('active');
+        parent.querySelector('input[type="text"]').value = value;
+    }
+
+    async function generate() {
+        const pairs = Array.from(document.querySelectorAll('.pair-row')).map(row => ({
+            x: row.querySelector('.sel-x').value,
+            y: row.querySelector('.sel-y').value,
+            color_req: row.querySelector('.inp-color').value,
+            symbol_req: row.querySelector('.inp-symbol').value,
+            line_req: row.querySelector('.inp-line').value
+        }));
+
+        // [중요] 모든 ID를 백엔드와 완벽하게 일치시킴
+        const globalSettings = {
+            x_title: document.getElementById('xTitle').value,
+            y_title: document.getElementById('yTitle').value,
+            x_min: document.getElementById('xMin').value,
+            x_max: document.getElementById('xMax').value,
+            y_min: document.getElementById('yMin').value,
+            y_max: document.getElementById('yMax').value,
+            legend_pos: document.getElementById('legendPos').value
+        };
+
+        document.getElementById('loading').style.display = 'block';
+        document.getElementById('variantGrid').style.display = 'none';
+        
+        try {
+            const res = await fetch('/generate', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ 
+                    session_id: sid, 
+                    pairs: pairs,
+                    globals: globalSettings 
+                })
+            });
+            const data = await res.json();
+            document.getElementById('loading').style.display = 'none';
+            
+            const grid = document.getElementById('variantGrid');
+            grid.innerHTML = "";
+            data.variants.forEach(v => {
+                const card = document.createElement('div');
+                card.className = "variant-card";
+                card.onclick = () => approve(v.id);
+                const badgeClass = v.id === 0 ? 'bg-user' : 'bg-primary';
+                const tagText = v.id === 0 ? 'User Design' : 'AI Proposal';
+                card.innerHTML = `
+                    <span class="badge ${badgeClass}">${tagText}</span>
+                    <img src="${v.img_url}?t=${Date.now()}">
+                    <h4>${v.name}</h4>
+                    <p>${v.reason}</p>
+                `;
+                grid.appendChild(card);
+            });
+            grid.style.display = 'grid';
+            window.scrollTo({ top: grid.offsetTop - 50, behavior: 'smooth' });
+        } catch(e) { 
+            alert("Engine Error: Rendering failed.");
+            document.getElementById('loading').style.display = 'none';
+        }
+    }
+
+    async function approve(vid) {
+        const res = await fetch('/approve', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ session_id: sid, variant_id: vid })
+        });
+        const data = await res.json();
+        alert(data.message);
+        location.reload();
+    }
+</script>
+</body>
+</html>
